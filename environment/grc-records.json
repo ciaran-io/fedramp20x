@@ -44,12 +44,50 @@
       "aar_completed": null,
       "lessons_incorporated": null,
       "plan_change_required": null
+    },
+    {
+      "id": "INC-002",
+      "near_miss": true,
+      "pain_rating": 1,
+      "reportable": false,
+      "opened": "2026-07-30",
+      "closed": "2026-07-30",
+      "aar_completed": null,
+      "lessons_incorporated": null,
+      "plan_change_required": false,
+      "summary": "Near miss: the API key for the SMS delivery provider was 6 days from expiry when an engineer saw the console warning. Rotated before any delivery failed."
+    },
+    {
+      "id": "INC-003",
+      "near_miss": true,
+      "pain_rating": 0,
+      "reportable": false,
+      "opened": "2026-10-29",
+      "closed": "2026-10-29",
+      "aar_completed": null,
+      "lessons_incorporated": null,
+      "plan_change_required": false,
+      "summary": "Near miss: the signing certificate for the email delivery provider was 9 days from expiry. Found during a manual check and renewed. No email was delayed."
     }
   ],
   "incident_pattern_reviews": [
     {
-      "date": null,
-      "summary": ""
+      "date": "2026-08-24",
+      "reviewed_by": "Security Operations Lead",
+      "incidents_covered": [
+        "INC-002"
+      ],
+      "plan_change_required": false,
+      "summary": "Q3 2026 review of incidents and near misses. One near miss (INC-002, third-party credential close to expiry). No repeated cause yet. No change to the incident response plan."
+    },
+    {
+      "date": "2026-11-20",
+      "reviewed_by": "Security Operations Lead",
+      "incidents_covered": [
+        "INC-003"
+      ],
+      "plan_change_required": false,
+      "summary": "Q4 2026 review of incidents and near misses. INC-003 has the same cause as INC-002: a third-party credential close to expiry, found by chance. Repeated cause recorded. Action: the Platform Lead adds expiry alerts for all delivery provider credentials. The incident response plan does not need to change."
     }
   ],
   "exec_reviews": [
