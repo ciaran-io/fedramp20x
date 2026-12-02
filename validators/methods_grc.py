@@ -248,15 +248,34 @@ def inr_rir_live(env: Env) -> MethodResult:
                   "The plan was reviewed by its owner inside the cadence, and after every report or review that required a plan change",
                   f"<= {cadence} days; reviewed by {owner}; review after each required change", f"{age} days" if age is not None else "no review recorded", findings)
 
+RPI_OWNER = "Security Operations Lead"  # POL-INR INR-4 names this role
+RPI_MAX_DAYS = 90  # "every quarter (at least every 90 days)" in POL-INR INR-4
+
+
 def inr_rpi_static(env: Env) -> MethodResult:
     """KSI-INR-RPI Reviewing Past Incidents (static).
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: POL-INR requires a quarterly review of past incidents.
+    Check: POL-INR covers INR-RPI with a review at least every 90 days, by the Security Operations Lead,
+    of all incidents and near misses, that lists the incidents it covered.
     Suggested method_id: "inr-rpi-static"
     """
-    raise NotImplementedError("Author to write: KSI-INR-RPI static")
+    findings: list[str] = []
+    reqs = _covering_requirements("POL-INR", "INR-RPI")
+    if not reqs:
+        findings.append("No POL-INR requirement covers KSI INR-RPI")
+    else:
+        text = " ".join(r["text"].lower() for r in reqs)
+        for phrase, need in ((f"at least every {RPI_MAX_DAYS} days", f"a review at least every {RPI_MAX_DAYS} days"),
+                             (RPI_OWNER.lower(), f"the {RPI_OWNER} as the reviewer"),
+                             ("near misses", "that near misses are reviewed"),
+                             ("lists the incidents", "that the review lists the incidents it covered")):
+            if phrase not in text:
+                findings.append(f"No POL-INR requirement for INR-RPI states {need}")
+    return result("inr-rpi-static", STATIC, "policies/policy-set.json#POL-INR",
+                  "POL-INR requires the Security Operations Lead to review all incidents and near misses at least every 90 days, and to list what each review covered",
+                  f"POL-INR covers INR-RPI: <= {RPI_MAX_DAYS} days, {RPI_OWNER}, near misses, list of incidents", f"{len(findings)} gap(s)", findings)
 
 
 def inr_rpi_live(env: Env) -> MethodResult:
@@ -264,10 +283,33 @@ def inr_rpi_live(env: Env) -> MethodResult:
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: The newest incident_pattern_reviews date is within 100 days of as_of.
+    Check: the newest incident_pattern_reviews entry is no older than 90 days and not after the run date.
+    It was recorded by the Security Operations Lead and records findings. Every review lists every incident
+    closed in its period (after the previous review, up to its own date), and lists no incident that is not recorded.
     Suggested method_id: "inr-rpi-live"
     """
-    raise NotImplementedError("Author to write: KSI-INR-RPI live")
+    as_of = env.as_of
+    reviews = sorted((r for r in env.grc.get("incident_pattern_reviews", []) if r.get("date")), key=lambda r: r["date"])
+    newest = reviews[-1] if reviews else None
+    findings, age = _review_age_findings("incident pattern review", newest, as_of, RPI_MAX_DAYS)
+    if newest is not None:
+        if not newest.get("summary"):
+            findings.append(f"Incident pattern review dated {newest['date']} records no findings")
+        findings += _reviewer_findings("Incident pattern review", newest, RPI_OWNER)
+    incidents = env.grc.get("incidents", [])
+    known = {inc.get("id") for inc in incidents}
+    for i, rev in enumerate(reviews):
+        since = reviews[i - 1]["date"] if i else ""
+        covered = set(rev.get("incidents_covered", []))
+        for inc in incidents:
+            if inc.get("closed") and since < inc["closed"] <= rev["date"] and inc["id"] not in covered:
+                findings.append(f"{inc['id']} closed {inc['closed']} is not listed in the incident pattern review of {rev['date']}")
+        for missing in sorted(covered - known):
+            findings.append(f"The incident pattern review of {rev['date']} lists {missing}, which is not in the incident records")
+    return result("inr-rpi-live", LIVE, "environment/grc-records.json#incident_pattern_reviews",
+                  "The Security Operations Lead reviewed past incidents in the last 90 days and recorded findings, and every review covered every incident closed in its period",
+                  f"<= {RPI_MAX_DAYS} days; reviewed by {RPI_OWNER}; findings; every closed incident listed",
+                  f"{age} days" if age is not None else "no review recorded", findings)
 
 
 def piy_res_static(env: Env) -> MethodResult:

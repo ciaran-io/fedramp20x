@@ -127,7 +127,8 @@ An AI assistant (Claude) wrote much of the scaffolding and drafts the validator 
 | 2026-11-23 | Coverage gaps closed: a triage found 19 KSIs whose checks proved less than the official statement. 17 now have a third method with fictional data; IAM-SNU and SVC-EIS stay as the planned failures with their gaps recorded | FRC-CSX-VVK | [#58](https://github.com/ciaran-io/fedramp20x/pull/58) |
 | 2026-11-23 | Standard customer agreement with a 30-day deletion term and 30-day retention after contract end. POL-PIY PIY-4 names the secure-by-design principles, owner and cycle | KSI-SVC-RUD, KSI-PIY-RSD | [#59](https://github.com/ciaran-io/fedramp20x/pull/59), [#60](https://github.com/ciaran-io/fedramp20x/pull/60) |
 | 2026-11-23 | Sanity check after these changes: one owner role, SaaS and logging checks match the policy cycles, and 15 policy requirements now state what their checks enforce | | [#61](https://github.com/ciaran-io/fedramp20x/pull/61) |
-| 2026-11-24 | A fingerprint rebaseline is pinned in code and checked against the current record, so it cannot hide a scope change (assessor re-check F1) | SCN-CSO-MAR | this change |
+| 2026-11-24 | A fingerprint rebaseline is pinned in code and checked against the current record, so it cannot hide a scope change (assessor re-check F1) | SCN-CSO-MAR | [#63](https://github.com/ciaran-io/fedramp20x/pull/63) |
+| 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | this change |
 
 ### To do
 
@@ -135,7 +136,7 @@ Each item has a GitHub issue that tracks the work.
 
 | Work | Rules or KSIs | Issue |
 |---|---|---|
-| Checks for the rest of my GRC KSIs: INR-RPI, INR-AAR, PIY-RIS, PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
+| Checks for the rest of my GRC KSIs: INR-AAR, PIY-RIS, PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
 | Validator design for all 46 KSIs in `docs/validator-design/`, closing the gaps the reviews find | | [#14](https://github.com/ciaran-io/fedramp20x/issues/14) to [#22](https://github.com/ciaran-io/fedramp20x/issues/22) |
 | Remaining documents: cryptographic modules, secure configuration guide | CMU-CSO-CMD, SCG-CSO-RSC | [#22](https://github.com/ciaran-io/fedramp20x/issues/22), [#16](https://github.com/ciaran-io/fedramp20x/issues/16) |
 | Rewrite the vulnerability report and publish it as JSON | VDR-CSO-RES, VER-TFR-MRH | [#24](https://github.com/ciaran-io/fedramp20x/issues/24) |

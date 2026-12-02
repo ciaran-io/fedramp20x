@@ -149,6 +149,39 @@ class Methods(unittest.TestCase):
                                "aar_completed": "2026-11-22", "lessons_incorporated": True, "plan_change_required": True}]
         self.assertEqual(g.inr_rir_live(e).status, "fail")
 
+    def test_missed_quarter_fails_inr_rpi(self):
+        e = env()
+        e.as_of = datetime.date(2027, 2, 19)
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+
+    def test_incident_left_out_of_review_fails_inr_rpi(self):
+        e = env()
+        e.grc["incident_pattern_reviews"][-1]["incidents_covered"] = []
+        self.assertIn("INC-003", " ".join(g.inr_rpi_live(e).findings))
+
+    def test_older_review_must_cover_its_period_inr_rpi(self):
+        e = env()
+        e.grc["incident_pattern_reviews"][0]["incidents_covered"] = []
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+
+    def test_review_listing_unknown_incident_fails_inr_rpi(self):
+        e = env()
+        e.grc["incident_pattern_reviews"][-1]["incidents_covered"].append("INC-999")
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+
+    def test_review_by_wrong_person_or_without_findings_fails_inr_rpi(self):
+        e = env()
+        e.grc["incident_pattern_reviews"][-1]["reviewed_by"] = "CISO"
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+        e = env()
+        e.grc["incident_pattern_reviews"][-1]["summary"] = ""
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+
+    def test_no_reviews_fails_inr_rpi(self):
+        e = env()
+        e.grc["incident_pattern_reviews"] = []
+        self.assertEqual(g.inr_rpi_live(e).status, "fail")
+
     def test_unrated_reportable_incident_counts_as_n5(self):
         self.assertEqual(g._effective_pain({"reportable": True, "pain_rating": None}), 5)
         self.assertTrue(g._needs_after_action_report({"reportable": True, "pain_rating": None}))

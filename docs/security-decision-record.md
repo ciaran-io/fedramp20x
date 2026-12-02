@@ -62,4 +62,4 @@ Class C replaces the narrative SSP with a persistently maintained record of secu
 - **Related KSIs:** KSI-INR-RIR, KSI-INR-RPI, KSI-INR-AAR
 - **Related rules:** IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-DPR, IEC-CSO-IIR, VER-TFR-IRI
 - **Verification:** `inr-rir-static`, `inr-rir-live`. Design and break tests in `docs/validator-design/INR.md`. Plan: `docs/incident-response-plan.md`
-- **Status:** implemented for INR-RIR; INR-RPI and INR-AAR checks in progress
+- **Status:** implemented for INR-RIR and INR-RPI; INR-AAR checks in progress
