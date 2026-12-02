@@ -4,13 +4,13 @@
   "cso": "Orrinwick Beacon",
   "class": "c",
   "frmr_version": "2026.11.02.01",
-  "generated_at": "2026-12-01T08:36:14+00:00",
+  "generated_at": "2026-12-02T08:37:01+00:00",
   "summary": {
     "total": 46,
-    "pass": 38,
+    "pass": 39,
     "partial": 0,
     "fail": 2,
-    "not_implemented": 6
+    "not_implemented": 5
   },
   "ksis": [
     {
@@ -170,7 +170,7 @@
           "description": "The newest review of the change procedure is inside the cadence and was recorded by the POL-CMT owner",
           "status": "pass",
           "expected": "<= 365 days; reviewed by Platform Lead",
-          "observed": "60 days",
+          "observed": "61 days",
           "findings": []
         },
         {
@@ -546,7 +546,7 @@
           "description": "The newest review of protections is no older than 365 days, was done by the Platform Lead and covers every protection resource",
           "status": "pass",
           "expected": "<= 365 days, Platform Lead, all protection resources covered",
-          "observed": "9 days",
+          "observed": "10 days",
           "findings": []
         },
         {
@@ -1054,7 +1054,7 @@
           "description": "The plan was reviewed by its owner inside the cadence, and after every report or review that required a plan change",
           "status": "pass",
           "expected": "<= 365 days; reviewed by CISO; review after each required change",
-          "observed": "10 days",
+          "observed": "11 days",
           "findings": []
         }
       ]
@@ -1075,10 +1075,31 @@
         "ir-8",
         "ra-5.8"
       ],
-      "status": "not_implemented",
+      "status": "pass",
       "coverage_gap": null,
       "coverage_note": null,
-      "methods": []
+      "methods": [
+        {
+          "method_id": "inr-rpi-static",
+          "kind": "static",
+          "source": "policies/policy-set.json#POL-INR",
+          "description": "POL-INR requires the Security Operations Lead to review all incidents and near misses at least every 90 days, and to list what each review covered",
+          "status": "pass",
+          "expected": "POL-INR covers INR-RPI: <= 90 days, Security Operations Lead, near misses, list of incidents",
+          "observed": "0 gap(s)",
+          "findings": []
+        },
+        {
+          "method_id": "inr-rpi-live",
+          "kind": "live",
+          "source": "environment/grc-records.json#incident_pattern_reviews",
+          "description": "The Security Operations Lead reviewed past incidents in the last 90 days and recorded findings, and every review covered every incident closed in its period",
+          "status": "pass",
+          "expected": "<= 90 days; reviewed by Security Operations Lead; findings; every closed incident listed",
+          "observed": "12 days",
+          "findings": []
+        }
+      ]
     },
     {
       "id": "KSI-MLA-ALA",
@@ -1532,7 +1553,7 @@
           "description": "Backup and copy jobs completed in the last day, and every failed job in the last 30 days raised an alert within 60 minutes that a person acknowledged",
           "status": "pass",
           "expected": "jobs in the last day; alert <= 60 min, acknowledged",
-          "observed": "33 job(s) in 30 days, 1 failed, 0 finding(s)",
+          "observed": "35 job(s) in 30 days, 1 failed, 0 finding(s)",
           "findings": []
         }
       ]
@@ -1616,7 +1637,7 @@
           "description": "The newest review of the recovery objectives is inside the review cadence and was recorded by the POL-RPL owner",
           "status": "pass",
           "expected": "<= 90 days since last review; reviewed by Platform Lead",
-          "observed": "9 days",
+          "observed": "10 days",
           "findings": []
         }
       ]

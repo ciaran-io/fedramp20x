@@ -488,7 +488,7 @@
         },
         {
           "id": "INR-4",
-          "text": "The security team reviews all past incidents and near misses, of any rating, every quarter for repeated causes. The review lists the incidents it covered and records its findings.",
+          "text": "The Security Operations Lead reviews all past incidents and near misses, of any rating, every quarter (at least every 90 days) for repeated causes. The review lists the incidents it covered and records its findings.",
           "ksis": [
             "KSI-INR-RPI"
           ]
@@ -510,8 +510,11 @@
         },
         {
           "ksi": "KSI-INR-RPI",
-          "methods": [],
-          "status": "not_implemented"
+          "methods": [
+            "inr-rpi-static",
+            "inr-rpi-live"
+          ],
+          "status": "pass"
         }
       ]
     },
