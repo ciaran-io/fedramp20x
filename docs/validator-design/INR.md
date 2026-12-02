@@ -25,3 +25,26 @@ Policy: [POL-INR](../policies/POL-INR.md). Plan: [incident response plan](../inc
 - An outline plan fails the static method. A plan file that exists but has no content is not evidence that procedures are documented.
 - The review must be recorded by the role that POL-INR names (CISO). A review with no named owner is weak evidence.
 - Plan reviews are a list, and each review is added as a new entry. The approval of version 1.0 on 2026-11-21 is recorded as a review, so the record matches the plan header. Earlier reviews stay as they were.
+
+## KSI-INR-RPI Reviewing Past Incidents
+
+| Field | Design |
+|---|---|
+| Requirement | Orrinwick must keep looking back at past incidents for repeated causes or weaknesses that were not clear at the time. POL-INR INR-4 documents the cycle |
+| Policy requirement | POL-INR / INR-3 and INR-4 |
+| Resource type | Non-machine (the quarterly review of past incidents and near misses, by the Security Operations Lead) |
+| Validation cadence | Every build. VDR-TFR-NMV requires at least every 3 months |
+| Static method | `inr-rpi-static`. Reads `policies/policy-set.json`. Passes when a POL-INR requirement lists INR-RPI and states a review at least every 90 days, the Security Operations Lead as the reviewer, that near misses are reviewed, and that the review lists the incidents it covered |
+| Live method | `inr-rpi-live`. Reads `incident_pattern_reviews` and `incidents` in `environment/grc-records.json`, and measures ages against the run date. Passes when the newest review is no older than 90 days, was recorded by the Security Operations Lead and records findings, and every review lists every incident closed after the previous review and up to its own date, and lists no incident that is not recorded |
+| Fails when | No POL-INR requirement covers INR-RPI, or the requirement does not state the 90 days, the reviewer, near misses and the list. No review is recorded, the newest is after the run date or older than 90 days, has no findings or was recorded by someone else. An incident closed in a review's period is missing from its list. A review lists an incident ID that is not in the records |
+| Break test | Live: on 2026-12-01 I removed INC-003 from the review of 2026-11-20. The build showed 38 pass and 3 fail, and the method failed with "INC-003 closed 2026-10-29 is not listed in the incident pattern review of 2026-11-20". Static: I changed INR-4 back to "The security team reviews ... every quarter". The method failed with "No POL-INR requirement for INR-RPI states a review at least every 90 days" and "... states the Security Operations Lead as the reviewer". Unit tests also cover a missed quarter, an older review that leaves out an incident, an unknown incident ID, the wrong reviewer, a review with no findings and no reviews at all |
+| Production source | The incident tracker: its incident and near miss list, and the quarterly review record with the IDs it covered, the causes it found and the reviewer |
+| Gap | The methods prove that each quarter has a review by the right person that covered every closed incident and recorded findings. They do not prove that the review found the patterns that were there. The static method checks the policy wording, so a reworded requirement can fail it with no change in practice |
+| Status | Verified |
+
+**Decisions.**
+- I use 90 days for "every quarter", so a review must happen a little before the calendar quarter ends. INR-4 states the 90 days, so the policy and the check use the same number.
+- The Security Operations Lead does the review. INR-4 said "the security team", which is not a role the check can test, and the incident response plan already says the review is led by the Security Operations Lead.
+- The review covers all incidents and near misses of any rating. Patterns often show first in small events, as INC-002 and INC-003 show.
+- Each review lists the incidents it covered, so the check can prove that none was left out. Every review is checked against its own period, so an edit to an old review is found too.
+- A review that finds the plan must change sets `plan_change_required`. INR-RIR then requires a plan review after it.
