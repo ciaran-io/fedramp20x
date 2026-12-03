@@ -466,14 +466,14 @@
       "requirements": [
         {
           "id": "INR-1",
-          "text": "The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is rated with the Potential Agency Impact N-rating (PAIN, N0 to N5) and marked as reportable or not reportable to FedRAMP.",
+          "text": "The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is evaluated for FedRAMP reportability. Each FedRAMP Reportable Incident is rated with the Potential Agency Impact N-rating (PAIN, N1 to N5) and reported within the Class C timeframes for its rating. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR).",
           "ksis": [
             "KSI-INR-RIR"
           ]
         },
         {
           "id": "INR-2",
-          "text": "Each FedRAMP Reportable Incident, and each incident rated N2 or above, ends with an after action report within 10 business days. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR).",
+          "text": "Each declared incident, reportable or not, ends with an after action report within 10 business days of closure, approved by the CISO. Each lesson has a ticket or change reference.",
           "ksis": [
             "KSI-INR-AAR"
           ]
@@ -497,8 +497,11 @@
       "indicators": [
         {
           "ksi": "KSI-INR-AAR",
-          "methods": [],
-          "status": "not_implemented"
+          "methods": [
+            "inr-aar-static",
+            "inr-aar-live"
+          ],
+          "status": "pass"
         },
         {
           "ksi": "KSI-INR-RIR",

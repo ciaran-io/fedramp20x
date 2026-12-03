@@ -4,13 +4,13 @@
   "cso": "Orrinwick Beacon",
   "class": "c",
   "frmr_version": "2026.11.02.01",
-  "generated_at": "2026-12-02T08:37:01+00:00",
+  "generated_at": "2026-12-03T08:43:06+00:00",
   "summary": {
     "total": 46,
-    "pass": 39,
+    "pass": 40,
     "partial": 0,
     "fail": 2,
-    "not_implemented": 5
+    "not_implemented": 4
   },
   "ksis": [
     {
@@ -170,7 +170,7 @@
           "description": "The newest review of the change procedure is inside the cadence and was recorded by the POL-CMT owner",
           "status": "pass",
           "expected": "<= 365 days; reviewed by Platform Lead",
-          "observed": "61 days",
+          "observed": "62 days",
           "findings": []
         },
         {
@@ -546,7 +546,7 @@
           "description": "The newest review of protections is no older than 365 days, was done by the Platform Lead and covers every protection resource",
           "status": "pass",
           "expected": "<= 365 days, Platform Lead, all protection resources covered",
-          "observed": "10 days",
+          "observed": "11 days",
           "findings": []
         },
         {
@@ -1009,10 +1009,31 @@
         "ir-8",
         "ir-9.3"
       ],
-      "status": "not_implemented",
+      "status": "pass",
       "coverage_gap": null,
       "coverage_note": null,
-      "methods": []
+      "methods": [
+        {
+          "method_id": "inr-aar-static",
+          "kind": "static",
+          "source": "policies/policy-set.json#POL-INR",
+          "description": "POL-INR and the plan require an after action report for every declared incident, reportable or not, within 10 business days, approved by the CISO",
+          "status": "pass",
+          "expected": "POL-INR covers INR-AAR with scope, limit and approver; plan section written and matching",
+          "observed": "0 gap(s)",
+          "findings": []
+        },
+        {
+          "method_id": "inr-aar-live",
+          "kind": "live",
+          "source": "environment/grc-records.json#incidents",
+          "description": "Every closed incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson",
+          "status": "pass",
+          "expected": "<= 10 business days; approved by CISO; every lesson referenced",
+          "observed": "2 incident(s) need a report (1 reportable)",
+          "findings": []
+        }
+      ]
     },
     {
       "id": "KSI-INR-RIR",
@@ -1054,7 +1075,7 @@
           "description": "The plan was reviewed by its owner inside the cadence, and after every report or review that required a plan change",
           "status": "pass",
           "expected": "<= 365 days; reviewed by CISO; review after each required change",
-          "observed": "11 days",
+          "observed": "1 days",
           "findings": []
         }
       ]
@@ -1096,7 +1117,7 @@
           "description": "The Security Operations Lead reviewed past incidents in the last 90 days and recorded findings, and every review covered every incident closed in its period",
           "status": "pass",
           "expected": "<= 90 days; reviewed by Security Operations Lead; findings; every closed incident listed",
-          "observed": "12 days",
+          "observed": "13 days",
           "findings": []
         }
       ]
@@ -1553,7 +1574,7 @@
           "description": "Backup and copy jobs completed in the last day, and every failed job in the last 30 days raised an alert within 60 minutes that a person acknowledged",
           "status": "pass",
           "expected": "jobs in the last day; alert <= 60 min, acknowledged",
-          "observed": "35 job(s) in 30 days, 1 failed, 0 finding(s)",
+          "observed": "37 job(s) in 30 days, 1 failed, 0 finding(s)",
           "findings": []
         }
       ]
@@ -1637,7 +1658,7 @@
           "description": "The newest review of the recovery objectives is inside the review cadence and was recorded by the POL-RPL owner",
           "status": "pass",
           "expected": "<= 90 days since last review; reviewed by Platform Lead",
-          "observed": "10 days",
+          "observed": "11 days",
           "findings": []
         }
       ]
