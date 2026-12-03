@@ -78,8 +78,8 @@
       "purpose": "Staff detect, classify, report and learn from security incidents in the time the rules require.",
       "resources": ["N3", "N7", "E4"],
       "requirements": [
-        {"id": "INR-1", "text": "The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is rated with the Potential Agency Impact N-rating (PAIN, N0 to N5) and marked as reportable or not reportable to FedRAMP.", "ksis": ["INR-RIR"]},
-        {"id": "INR-2", "text": "Each FedRAMP Reportable Incident, and each incident rated N2 or above, ends with an after action report within 10 business days. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR).", "ksis": ["INR-AAR"]},
+        {"id": "INR-1", "text": "The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is evaluated for FedRAMP reportability. Each FedRAMP Reportable Incident is rated with the Potential Agency Impact N-rating (PAIN, N1 to N5) and reported within the Class C timeframes for its rating. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR).", "ksis": ["INR-RIR"]},
+        {"id": "INR-2", "text": "Each declared incident, reportable or not, ends with an after action report within 10 business days of closure, approved by the CISO. Each lesson has a ticket or change reference.", "ksis": ["INR-AAR"]},
         {"id": "INR-3", "text": "The CISO reviews the plan each year, and when an after action report or a quarterly incident review finds that the plan needs to change.", "ksis": ["INR-RIR", "INR-RPI"]},
         {"id": "INR-4", "text": "The Security Operations Lead reviews all past incidents and near misses, of any rating, every quarter (at least every 90 days) for repeated causes. The review lists the incidents it covered and records its findings.", "ksis": ["INR-RPI"]}
       ]

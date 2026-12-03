@@ -14,7 +14,7 @@ import datetime
 import json
 from pathlib import Path
 
-from .base import Env, MethodResult, result
+from .base import Env, MethodResult, result, source_findings
 
 STATIC, LIVE = "static", "live"
 
@@ -141,9 +141,8 @@ def _effective_pain(incident: dict) -> int | None:
 
 
 def _needs_after_action_report(incident: dict) -> bool:
-    """POL-INR INR-2: every FedRAMP Reportable Incident, and every incident rated N2 or above."""
-    rating = _effective_pain(incident)
-    return incident.get("reportable") is True or (rating is not None and rating >= 2)
+    """POL-INR INR-2: every declared incident, reportable or not. Near misses are not declared incidents."""
+    return incident.get("near_miss") is not True
 
 
 def ced_rat_static(env: Env) -> MethodResult:
@@ -168,15 +167,60 @@ def ced_rat_live(env: Env) -> MethodResult:
     raise NotImplementedError("Author to write: KSI-CED-RAT live")
 
 
+AAR_MAX_BUSINESS_DAYS = 10  # POL-INR INR-2
+AAR_APPROVER = "CISO"  # POL-INR INR-2 and incident response plan section 8
+
+
+def _plan_section(doc: str | None, heading_text: str) -> list[str] | None:
+    """Lines under the first heading that contains heading_text, up to the next level-2 heading. None when absent."""
+    if not doc or not (ROOT / doc).exists():
+        return None
+    lines = (ROOT / doc).read_text(encoding="utf-8").splitlines()
+    start = next((n for n, line in enumerate(lines) if line.startswith("#") and heading_text in line.lower()), None)
+    if start is None:
+        return None
+    body = []
+    for line in lines[start + 1:]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+    return body
+
+
 def inr_aar_static(env: Env) -> MethodResult:
     """KSI-INR-AAR Generating After Action Reports (static).
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: POL-INR requires an after action report within 10 business days for incidents of moderate severity or higher, and the incident response plan has an after action section.
+    Check: POL-INR covers INR-AAR with a report for every declared incident, reportable or not, within 10 business
+    days and approved by the CISO, and the incident response plan has a written after action section that says the same.
     Suggested method_id: "inr-aar-static"
     """
-    raise NotImplementedError("Author to write: KSI-INR-AAR static")
+    findings: list[str] = []
+    reqs = _covering_requirements("POL-INR", "INR-AAR")
+    if not reqs:
+        findings.append("No POL-INR requirement covers KSI INR-AAR")
+    else:
+        text = " ".join(r["text"] for r in reqs)
+        for phrase, need in (("declared incident, reportable or not", "a report for every declared incident, reportable or not"),
+                             (f"{AAR_MAX_BUSINESS_DAYS} business days", f"the {AAR_MAX_BUSINESS_DAYS} business day limit"),
+                             (f"approved by the {AAR_APPROVER}", f"approval by the {AAR_APPROVER}")):
+            if phrase not in text:
+                findings.append(f"The POL-INR requirement for INR-AAR does not state {need}")
+    section = _plan_section(env.grc.get("ir_plan", {}).get("doc"), "after action")
+    if section is None:
+        findings.append("The incident response plan is missing or has no after action section")
+    elif not any(line.strip() for line in section) or any("TODO" in line for line in section):
+        findings.append("The after action section of the incident response plan is not written")
+    else:
+        body = " ".join(section)
+        if "every declared incident, reportable or not" not in body:
+            findings.append("The after action section of the incident response plan does not require a report for every declared incident")
+        if f"the {AAR_APPROVER} approves it" not in body:
+            findings.append(f"The after action section of the incident response plan does not name the {AAR_APPROVER} as approver")
+    return result("inr-aar-static", STATIC, "policies/policy-set.json#POL-INR",
+                  "POL-INR and the plan require an after action report for every declared incident, reportable or not, within 10 business days, approved by the CISO",
+                  "POL-INR covers INR-AAR with scope, limit and approver; plan section written and matching", f"{len(findings)} gap(s)", findings)
 
 
 def inr_aar_live(env: Env) -> MethodResult:
@@ -184,10 +228,40 @@ def inr_aar_live(env: Env) -> MethodResult:
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: Every closed incident of moderate severity or higher has aar_completed within 10 business days of closed, and lessons_incorporated is true.
+    Check: every closed incident that is not a near miss, reportable or not, has an after action report on or after
+    closure, within 10 business days and not after the run date, approved by the CISO, with at least one lesson and a
+    ticket or change reference for each lesson.
     Suggested method_id: "inr-aar-live"
     """
-    raise NotImplementedError("Author to write: KSI-INR-AAR live")
+    incidents = env.grc.get("incidents")
+    findings = source_findings(("environment/grc-records.json#incidents", incidents, False))
+    in_scope = [i for i in (incidents or []) if i.get("closed") and _needs_after_action_report(i)]
+    for inc in in_scope:
+        done = inc.get("aar_completed")
+        if not done:
+            findings.append(f"{inc['id']} closed {inc['closed']} has no after action report")
+            continue
+        if done < inc["closed"]:
+            findings.append(f"{inc['id']} after action report dated {done} is before the incident closed on {inc['closed']}")
+        elif datetime.date.fromisoformat(done) > env.as_of:
+            findings.append(f"{inc['id']} after action report dated {done} is after the run date {env.as_of}")
+        else:
+            days = _business_days(inc["closed"], done)
+            if days > AAR_MAX_BUSINESS_DAYS:
+                findings.append(f"{inc['id']} after action report took {days} business days, the limit is {AAR_MAX_BUSINESS_DAYS}")
+        if inc.get("aar_approved_by") != AAR_APPROVER:
+            findings.append(f"{inc['id']} after action report was approved by {inc.get('aar_approved_by')!r}, the policy names {AAR_APPROVER!r}")
+        lessons = inc.get("lessons") or []
+        if not lessons:
+            findings.append(f"{inc['id']} after action report records no lessons")
+        for les in lessons:
+            if not les.get("ref"):
+                findings.append(f"{inc['id']} lesson '{les.get('lesson', '')}' has no ticket or change reference")
+    reportable = sum(1 for i in in_scope if i.get("reportable") is True)
+    return result("inr-aar-live", LIVE, "environment/grc-records.json#incidents",
+                  "Every closed incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson",
+                  f"<= {AAR_MAX_BUSINESS_DAYS} business days; approved by {AAR_APPROVER}; every lesson referenced",
+                  f"{len(in_scope)} incident(s) need a report ({reportable} reportable)", findings)
 
 
 def inr_rir_static(env: Env) -> MethodResult:

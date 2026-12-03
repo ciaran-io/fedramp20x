@@ -98,7 +98,7 @@ The main decisions and the reasons for them are in the [security decision record
 - **[SD-003: backup and restore for recovery](docs/security-decision-record.md#sd-003-recovery-uses-backup-and-restore-with-cross-region-encrypted-backups).** I chose cross-region encrypted backups with no standing recovery environment. A warm standby or pilot light would add a second environment to the assessment scope. Multi-AZ alone gives no protection from a regional failure.
 - **[SD-004: scope questions OQ1 to OQ10](docs/security-decision-record.md#sd-004-scope-decisions-accepted-oq1-to-oq10).** Billing, error tracking and support tooling stay out of scope only under stated conditions, for example that no identifiers leave in error reports. Each condition is a prohibited flow in the scope record.
 - **[SD-001: passwordless workforce sign-in](docs/security-decision-record.md#sd-001-workforce-authentication-is-passwordless-first).** Phishing-resistant authenticators only, with no password-only path. The IAM checks test both the policy and each user's enrolled factors.
-- **[SD-006: incident rating and the reporting clock](docs/security-decision-record.md#sd-006-incidents-are-rated-with-pain-and-the-reporting-clock-starts-at-the-reportability-decision).** Incidents use the same PAIN scale (N0 to N5) as vulnerabilities, an unrated reportable incident counts as N5, and the reporting clock starts at the reportability decision, not at detection.
+- **[SD-006: incident rating and the reporting clock](docs/security-decision-record.md#sd-006-reportable-incidents-are-rated-with-pain-and-the-reporting-clock-starts-at-the-reportability-decision).** Only FedRAMP Reportable Incidents get a PAIN rating (N1 to N5, the same scale as vulnerabilities). An unrated reportable incident counts as N5, and the reporting clock starts at the reportability decision, not at detection. Every declared incident gets an after action report.
 - **[A 90-day review of the recovery objectives](docs/validator-design/RPL.md#ksi-rpl-rro-reviewing-recovery-objectives).** FedRAMP leaves the review interval to the provider. I set 90 days, and the design records why VDR-TFR-NMV does not require it.
 ## How this project was built
 
@@ -128,7 +128,8 @@ An AI assistant (Claude) wrote much of the scaffolding and drafts the validator 
 | 2026-11-23 | Standard customer agreement with a 30-day deletion term and 30-day retention after contract end. POL-PIY PIY-4 names the secure-by-design principles, owner and cycle | KSI-SVC-RUD, KSI-PIY-RSD | [#59](https://github.com/ciaran-io/fedramp20x/pull/59), [#60](https://github.com/ciaran-io/fedramp20x/pull/60) |
 | 2026-11-23 | Sanity check after these changes: one owner role, SaaS and logging checks match the policy cycles, and 15 policy requirements now state what their checks enforce | | [#61](https://github.com/ciaran-io/fedramp20x/pull/61) |
 | 2026-11-24 | A fingerprint rebaseline is pinned in code and checked against the current record, so it cannot hide a scope change (assessor re-check F1) | SCN-CSO-MAR | [#63](https://github.com/ciaran-io/fedramp20x/pull/63) |
-| 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | this change |
+| 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | [#64](https://github.com/ciaran-io/fedramp20x/pull/64) |
+| 2026-12-02 | PAIN ratings now apply only to FedRAMP Reportable Incidents, as the IEC workflow requires, and report times follow the Class C timeframes for each rating. KSI-INR-AAR verified: every declared incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson | KSI-INR-AAR, IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR | this change |
 
 ### To do
 
@@ -136,7 +137,7 @@ Each item has a GitHub issue that tracks the work.
 
 | Work | Rules or KSIs | Issue |
 |---|---|---|
-| Checks for the rest of my GRC KSIs: INR-AAR, PIY-RIS, PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
+| Checks for the rest of my GRC KSIs: PIY-RIS, PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
 | Validator design for all 46 KSIs in `docs/validator-design/`, closing the gaps the reviews find | | [#14](https://github.com/ciaran-io/fedramp20x/issues/14) to [#22](https://github.com/ciaran-io/fedramp20x/issues/22) |
 | Remaining documents: cryptographic modules, secure configuration guide | CMU-CSO-CMD, SCG-CSO-RSC | [#22](https://github.com/ciaran-io/fedramp20x/issues/22), [#16](https://github.com/ciaran-io/fedramp20x/issues/16) |
 | Rewrite the vulnerability report and publish it as JSON | VDR-CSO-RES, VER-TFR-MRH | [#24](https://github.com/ciaran-io/fedramp20x/issues/24) |
