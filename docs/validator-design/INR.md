@@ -48,3 +48,27 @@ Policy: [POL-INR](../policies/POL-INR.md). Plan: [incident response plan](../inc
 - The review covers all incidents and near misses of any rating. Patterns often show first in small events, as INC-002 and INC-003 show.
 - Each review lists the incidents it covered, so the check can prove that none was left out. Every review is checked against its own period, so an edit to an old review is found too.
 - A review that finds the plan must change sets `plan_change_required`. INR-RIR then requires a plan review after it.
+
+## KSI-INR-AAR Generating After Action Reports
+
+| Field | Design |
+|---|---|
+| Requirement | Orrinwick must write an after action report for each incident and carry each lesson into tracked work. The KSI sets no trigger, so POL-INR sets it: every declared incident, reportable or not |
+| Policy requirement | POL-INR / INR-2. Incident response plan section 8 |
+| Resource type | Non-machine (after action reports, written by the incident lead and approved by the CISO) |
+| Validation cadence | Every build. VDR-TFR-NMV requires at least every 3 months |
+| Static method | `inr-aar-static`. Reads `policies/policy-set.json` and the incident response plan. Passes when a POL-INR requirement lists INR-AAR and states a report for every declared incident, reportable or not, the 10 business day limit and approval by the CISO, and the plan's after action section is written, has no `TODO`, requires a report for every declared incident and names the CISO as approver |
+| Live method | `inr-aar-live`. Reads `incidents` in `environment/grc-records.json`, and measures against the run date. For every closed incident that is not a near miss, reportable or not, passes when the report is dated on or after closure, within 10 business days and not after the run date, was approved by the CISO, and records at least one lesson with a ticket or change reference for each |
+| Fails when | No POL-INR requirement covers INR-AAR, or it lacks the scope, the limit or the approver. The plan has no after action section, the section is empty, has `TODO`, limits the scope or does not name the CISO. The incident records are missing or empty. A closed incident has no report, a report before closure, after the run date or later than 10 business days, a report approved by someone else, no lessons, or a lesson with no reference |
+| Break test | Live: on 2026-12-02 I removed the `ref` from the INC-004 lesson for SEC-219. The build showed 39 pass and 3 fail, and the method failed with "INC-004 lesson 'Alert the on-call responder when a directory sync from an agency fails' has no ticket or change reference". Static: I changed INR-2 back to "Each FedRAMP Reportable Incident, and each incident rated N2 or above". The method failed with "... does not state a report for every declared incident, reportable or not" and "... does not state approval by the CISO". Unit tests also cover a late report, no report for a non-reportable and for a reportable incident, a near miss with no report, no lessons, the wrong approver, a report before closure or after the run date, no incident records, and a data test that only reportable incidents carry a PAIN rating |
+| Production source | The incident tracker: the reportability decision and reason, the PAIN rating for a reportable incident, close date, a linked report with its approval, and the backlog tickets raised from each lesson |
+| Gap | A ticket reference shows that a lesson entered the backlog. It does not prove that the change was made: SEC-212 from INC-001 is still open, and the quarterly review (INR-RPI) is where that shows. Business days skip weekends but not federal holidays. The methods do not check the report's content against the six parts in plan section 8. FedRAMP report times (IIR, OIR, FIR) belong to the IEC rules, not this KSI; INC-004 records them, and a check for them is planned in the INR design review |
+| Status | Verified |
+
+**Decisions.**
+- Every declared incident gets a report, reportable or not. KSI-INR-AAR sets no trigger, and FedRAMP's definition of an incident (FRD-INT) includes availability, so a report only for reportable incidents would miss incidents the KSI covers. Near misses are not declared incidents, and the quarterly review (INR-RPI) covers them.
+- PAIN ratings apply only to FedRAMP Reportable Incidents. The IEC workflow ends at a "no" reportability decision (IEC-CSO-EFR), so the threshold cannot use a rating, and the first draft's N2 rating on a non-reportable outage was wrong. See SD-006.
+- The examples show both paths. INC-001 (SMS outage) is availability only: not reportable, no rating, no FedRAMP reports, and an after action report under Orrinwick's own process. INC-004 (directory sync failure) exposed one agency's alert content to a former responder: reportable, rated N2 after a default N5, with initial, ongoing and final reports inside the N2 timeframes, and an after action report.
+- Each lesson needs a ticket or change reference. A yes or no flag set by a person is weak evidence, so `lessons_incorporated` is replaced by a `lessons` list on every incident.
+- The CISO approves each report, as POL-INR INR-2 and plan section 8 say. A report with no approval is a draft.
+- An empty incident record fails. With no records, the method has nothing to check and proves nothing (issue #44).
