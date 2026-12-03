@@ -31,6 +31,11 @@
         "date": "2026-11-21",
         "reviewed_by": "CISO",
         "summary": "Plan rewritten and approved as version 1.0: incidents rated with PAIN, reportability decided within 1 hour, and the reporting clock starts at the reportability decision (SD-006)."
+      },
+      {
+        "date": "2026-12-02",
+        "reviewed_by": "CISO",
+        "summary": "Version 1.1 approved: PAIN ratings apply only to FedRAMP Reportable Incidents (IEC workflow), no N0 level, report times by PAIN rating from the Class C rules data (issue #56), and an after action report for every declared incident (SD-006)."
       }
     ]
   },

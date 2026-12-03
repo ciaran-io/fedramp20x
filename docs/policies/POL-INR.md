@@ -30,8 +30,8 @@ This policy covers these information resources from the scope record:
 
 | ID | Requirement | KSIs |
 |---|---|---|
-| INR-1 | The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is rated with the Potential Agency Impact N-rating (PAIN, N0 to N5) and marked as reportable or not reportable to FedRAMP. | KSI-INR-RIR |
-| INR-2 | Each FedRAMP Reportable Incident, and each incident rated N2 or above, ends with an after action report within 10 business days. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR). | KSI-INR-AAR |
+| INR-1 | The incident response plan defines roles, evaluation steps and the communication timelines for the IEC rules. Each incident is evaluated for FedRAMP reportability. Each FedRAMP Reportable Incident is rated with the Potential Agency Impact N-rating (PAIN, N1 to N5) and reported within the Class C timeframes for its rating. A reportable incident with no rating is treated as N5 (IEC-CSO-DPR). | KSI-INR-RIR |
+| INR-2 | Each declared incident, reportable or not, ends with an after action report within 10 business days of closure, approved by the CISO. Each lesson has a ticket or change reference. | KSI-INR-AAR |
 | INR-3 | The CISO reviews the plan each year, and when an after action report or a quarterly incident review finds that the plan needs to change. | KSI-INR-RIR, KSI-INR-RPI |
 | INR-4 | The Security Operations Lead reviews all past incidents and near misses, of any rating, every quarter (at least every 90 days) for repeated causes. The review lists the incidents it covered and records its findings. | KSI-INR-RPI |
 

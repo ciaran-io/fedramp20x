@@ -22,7 +22,7 @@ def load(p):
 
 
 # Tests use a fixed date so their results do not change as the records age.
-TEST_DATE = datetime.date(2026, 11, 22)
+TEST_DATE = datetime.date(2026, 12, 2)
 
 
 def env():
@@ -140,13 +140,14 @@ class Methods(unittest.TestCase):
 
     def test_plan_review_by_wrong_person_fails_inr_rir(self):
         e = env()
-        e.grc["ir_plan"]["reviews"].append({"date": "2026-11-22", "reviewed_by": "GRC Lead"})
+        e.grc["ir_plan"]["reviews"][-1]["reviewed_by"] = "GRC Lead"
         self.assertEqual(g.inr_rir_live(e).status, "fail")
 
     def test_plan_change_without_later_review_fails_inr_rir(self):
         e = env()
-        e.grc["incidents"] = [{"id": "INC-T", "pain_rating": 3, "reportable": True, "opened": "2026-11-20", "closed": "2026-11-21",
-                               "aar_completed": "2026-11-22", "lessons_incorporated": True, "plan_change_required": True}]
+        e.grc["incidents"] = [{"id": "INC-T", "pain_rating": 3, "reportable": True, "opened": "2026-12-03", "closed": "2026-12-03",
+                               "aar_completed": "2026-12-04", "lessons_incorporated": True, "plan_change_required": True}]
+        e.as_of = datetime.date(2026, 12, 4)
         self.assertEqual(g.inr_rir_live(e).status, "fail")
 
     def test_missed_quarter_fails_inr_rpi(self):
@@ -236,6 +237,7 @@ class Methods(unittest.TestCase):
 
     def test_failed_change_needs_a_review_within_10_business_days(self):
         e = env()
+        e.as_of = datetime.date(2026, 11, 22)
         self.assertEqual(g.cmt_rvp_change(e).status, "pass")
         e.grc["change_procedure"]["failed_or_emergency_changes"].append({"id": "CHG-T", "date": "2026-11-16", "type": "emergency"})
         r = g.cmt_rvp_change(e)
