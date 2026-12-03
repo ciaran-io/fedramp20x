@@ -42,37 +42,95 @@
   "incidents": [
     {
       "id": "INC-001",
+      "reportable": false,
+      "reportability_reason": "Availability only: SMS delivery failed for about 2 hours. Push and email delivered every alert in that time, and no federal customer data was exposed, changed or lost. Not a FedRAMP Reportable Incident, so no PAIN rating and no FedRAMP reports (IEC-CSO-EFR). Decided by the CISO on 2026-07-08.",
       "pain_rating": null,
-      "reportable": null,
-      "opened": null,
-      "closed": null,
-      "aar_completed": null,
-      "lessons_incorporated": null,
-      "plan_change_required": null
+      "opened": "2026-07-08",
+      "closed": "2026-07-10",
+      "aar_completed": "2026-07-17",
+      "aar_approved_by": "CISO",
+      "plan_change_required": false,
+      "summary": "The API key for the SMS delivery provider expired. SMS alerts failed for about 2 hours until the key was replaced. Push and email alerts were not affected.",
+      "lessons": [
+        {
+          "lesson": "Rotate third-party delivery provider credentials at least 30 days before expiry",
+          "ref": "CHG-0398"
+        },
+        {
+          "lesson": "Alert the on-call responder when a third-party credential is within 30 days of expiry",
+          "ref": "SEC-212"
+        }
+      ]
     },
     {
       "id": "INC-002",
       "near_miss": true,
-      "pain_rating": 1,
       "reportable": false,
+      "pain_rating": null,
       "opened": "2026-07-30",
       "closed": "2026-07-30",
       "aar_completed": null,
-      "lessons_incorporated": null,
       "plan_change_required": false,
-      "summary": "Near miss: the API key for the SMS delivery provider was 6 days from expiry when an engineer saw the console warning. Rotated before any delivery failed."
+      "summary": "Near miss: the API key for the SMS delivery provider was 6 days from expiry when an engineer saw the console warning. Rotated before any delivery failed.",
+      "lessons": []
     },
     {
       "id": "INC-003",
       "near_miss": true,
-      "pain_rating": 0,
       "reportable": false,
+      "pain_rating": null,
       "opened": "2026-10-29",
       "closed": "2026-10-29",
       "aar_completed": null,
-      "lessons_incorporated": null,
       "plan_change_required": false,
-      "summary": "Near miss: the signing certificate for the email delivery provider was 9 days from expiry. Found during a manual check and renewed. No email was delayed."
+      "summary": "Near miss: the signing certificate for the email delivery provider was 9 days from expiry. Found during a manual check and renewed. No email was delayed.",
+      "lessons": []
+    },
+    {
+      "id": "INC-004",
+      "reportable": true,
+      "reportability_reason": "Alert content (data classes D3 and D4) for one agency was sent to a person who was no longer authorized to receive it. This affects the confidentiality of federal customer data, so it is a FedRAMP Reportable Incident (IEC-CSO-EFR). Decided by the CISO.",
+      "pain_rating": 2,
+      "pain_explanation": "Narrow effect on one agency: one former responder received 14 alert summaries over 6 days. No responder contact data was exposed, and the person confirmed deletion of the messages.",
+      "declared": "2026-09-14T09:25Z",
+      "reportability_decided": "2026-09-14T10:05Z",
+      "rating_history": [
+        {
+          "time": "2026-09-14T10:05Z",
+          "pain_rating": 5,
+          "basis": "Default until an estimate is approved (IEC-CSO-DPR)"
+        },
+        {
+          "time": "2026-09-14T13:30Z",
+          "pain_rating": 2,
+          "basis": "Estimate approved by the CISO (IEC-CSO-EFI)"
+        }
+      ],
+      "reports": {
+        "initial": "2026-09-14T10:50Z",
+        "ongoing": [
+          "2026-09-14T16:20Z",
+          "2026-09-15T10:30Z"
+        ],
+        "final": "2026-09-16T11:00Z"
+      },
+      "resolved": "2026-09-15T15:40Z",
+      "opened": "2026-09-14",
+      "closed": "2026-09-16",
+      "aar_completed": "2026-09-23",
+      "aar_approved_by": "CISO",
+      "plan_change_required": false,
+      "summary": "An agency removed a responder from its directory, but the directory sync to Beacon had failed silently. The former responder kept receiving that agency's alert content by SMS and email for 6 days, until the agency's administrator reported it. The responder was removed, the sync was repaired and the agency confirmed which alerts were sent.",
+      "lessons": [
+        {
+          "lesson": "Alert the on-call responder when a directory sync from an agency fails",
+          "ref": "SEC-219"
+        },
+        {
+          "lesson": "Reconcile each agency's responder list with its directory every day",
+          "ref": "CHG-0411"
+        }
+      ]
     }
   ],
   "incident_pattern_reviews": [
@@ -80,19 +138,21 @@
       "date": "2026-08-24",
       "reviewed_by": "Security Operations Lead",
       "incidents_covered": [
+        "INC-001",
         "INC-002"
       ],
       "plan_change_required": false,
-      "summary": "Q3 2026 review of incidents and near misses. One near miss (INC-002, third-party credential close to expiry). No repeated cause yet. No change to the incident response plan."
+      "summary": "Q3 2026 review of incidents and near misses. INC-001 and INC-002 have the same cause: a third-party delivery provider credential close to or past expiry. Repeated cause recorded. CHG-0398 (rotation 30 days before expiry) is done. SEC-212 (expiry alert) is still open, with a due date of 2026-09-30. No change to the incident response plan."
     },
     {
       "date": "2026-11-20",
       "reviewed_by": "Security Operations Lead",
       "incidents_covered": [
-        "INC-003"
+        "INC-003",
+        "INC-004"
       ],
       "plan_change_required": false,
-      "summary": "Q4 2026 review of incidents and near misses. INC-003 has the same cause as INC-002: a third-party credential close to expiry, found by chance. Repeated cause recorded. Action: the Platform Lead adds expiry alerts for all delivery provider credentials. The incident response plan does not need to change."
+      "summary": "Q4 2026 review of incidents and near misses. INC-003 is the third event with the same cause as INC-001 and INC-002, found by a manual check. SEC-212 (expiry alert) is still not live and is past its due date. Escalated to the CISO, new due date 2026-12-15. INC-004 (reportable, N2) has a different cause, a failed directory sync, and no earlier event shares it. Its lessons are tracked as SEC-219 and CHG-0411. The incident response plan does not need to change."
     }
   ],
   "exec_reviews": [

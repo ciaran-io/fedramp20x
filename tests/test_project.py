@@ -146,7 +146,8 @@ class Methods(unittest.TestCase):
     def test_plan_change_without_later_review_fails_inr_rir(self):
         e = env()
         e.grc["incidents"] = [{"id": "INC-T", "pain_rating": 3, "reportable": True, "opened": "2026-12-03", "closed": "2026-12-03",
-                               "aar_completed": "2026-12-04", "lessons_incorporated": True, "plan_change_required": True}]
+                               "aar_completed": "2026-12-04", "aar_approved_by": "CISO", "plan_change_required": True,
+                               "lessons": [{"lesson": "test", "ref": "SEC-1"}]}]
         e.as_of = datetime.date(2026, 12, 4)
         self.assertEqual(g.inr_rir_live(e).status, "fail")
 
@@ -183,10 +184,68 @@ class Methods(unittest.TestCase):
         e.grc["incident_pattern_reviews"] = []
         self.assertEqual(g.inr_rpi_live(e).status, "fail")
 
+    def _incident(self, e, inc_id):
+        return next(i for i in e.grc["incidents"] if i["id"] == inc_id)
+
+    def test_late_after_action_report_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-001")["aar_completed"] = "2026-07-27"
+        self.assertIn("11 business days", " ".join(g.inr_aar_live(e).findings))
+
+    def test_non_reportable_incident_without_report_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-001")["aar_completed"] = None
+        self.assertIn("INC-001", " ".join(g.inr_aar_live(e).findings))
+
+    def test_reportable_incident_without_report_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-004")["aar_completed"] = None
+        self.assertIn("INC-004", " ".join(g.inr_aar_live(e).findings))
+
+    def test_near_miss_needs_no_report_inr_aar(self):
+        e = env()
+        self.assertIsNone(self._incident(e, "INC-002")["aar_completed"])
+        self.assertEqual(g.inr_aar_live(e).status, "pass")
+
+    def test_lesson_without_reference_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-004")["lessons"][0]["ref"] = None
+        self.assertEqual(g.inr_aar_live(e).status, "fail")
+
+    def test_report_without_lessons_or_wrong_approver_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-001")["lessons"] = []
+        self.assertEqual(g.inr_aar_live(e).status, "fail")
+        e = env()
+        self._incident(e, "INC-004")["aar_approved_by"] = "Security Operations Lead"
+        self.assertEqual(g.inr_aar_live(e).status, "fail")
+
+    def test_report_dated_before_closure_or_after_run_date_fails_inr_aar(self):
+        e = env()
+        self._incident(e, "INC-001")["aar_completed"] = "2026-07-09"
+        self.assertEqual(g.inr_aar_live(e).status, "fail")
+        e = env()
+        e.as_of = datetime.date(2026, 9, 20)
+        self.assertIn("after the run date", " ".join(g.inr_aar_live(e).findings))
+
+    def test_no_incident_records_fails_inr_aar(self):
+        e = env()
+        e.grc["incidents"] = []
+        self.assertEqual(g.inr_aar_live(e).status, "fail")
+
+    def test_reportable_incidents_have_pain_and_others_do_not(self):
+        # The IEC workflow rates only FedRAMP Reportable Incidents (IEC-CSO-EFR, then EFI or DPR).
+        for inc in env().grc["incidents"]:
+            if inc["reportable"]:
+                self.assertIn(inc["pain_rating"], (1, 2, 3, 4, 5), inc["id"])
+            else:
+                self.assertIsNone(inc["pain_rating"], inc["id"])
+
     def test_unrated_reportable_incident_counts_as_n5(self):
         self.assertEqual(g._effective_pain({"reportable": True, "pain_rating": None}), 5)
         self.assertTrue(g._needs_after_action_report({"reportable": True, "pain_rating": None}))
-        self.assertFalse(g._needs_after_action_report({"reportable": False, "pain_rating": 1}))
+        self.assertTrue(g._needs_after_action_report({"reportable": False, "pain_rating": None}))
+        self.assertFalse(g._needs_after_action_report({"near_miss": True, "reportable": False}))
 
     def test_old_protection_review_fails_cna_rvp(self):
         e = env()

@@ -39,7 +39,7 @@ This policy covers these information resources from the scope record:
 
 | KSI | Name | Automated methods | Current status |
 |---|---|---|---|
-| KSI-INR-AAR | Generating After Action Reports | none yet | not_implemented |
+| KSI-INR-AAR | Generating After Action Reports | `inr-aar-static`, `inr-aar-live` | pass |
 | KSI-INR-RIR | Reviewing Incident Response Procedures | `inr-rir-static`, `inr-rir-live` | pass |
 | KSI-INR-RPI | Reviewing Past Incidents | `inr-rpi-static`, `inr-rpi-live` | pass |
 

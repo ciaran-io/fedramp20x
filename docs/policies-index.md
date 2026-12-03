@@ -10,7 +10,7 @@ Version 0.1, effective 2026-11-19. Approver: CISO. Generated from `policies/poli
 | [Change management policy](policies/POL-CMT.md) | CMT | Platform Lead | Annual | 4 | 4 |
 | [Cloud-native architecture policy](policies/POL-CNA.md) | CNA | Platform Lead | Annual | 8 | 8 |
 | [Identity and access management policy](policies/POL-IAM.md) | IAM | CISO | Annual | 6 | 5 |
-| [Incident response policy](policies/POL-INR.md) | INR | CISO | Annual | 3 | 2 |
+| [Incident response policy](policies/POL-INR.md) | INR | CISO | Annual | 3 | 3 |
 | [Monitoring, logging and auditing policy](policies/POL-MLA.md) | MLA | Security Operations Lead | Annual | 5 | 5 |
 | [Policy and inventory policy](policies/POL-PIY.md) | PIY | GRC Lead | Annual | 5 | 2 |
 | [Recovery planning policy](policies/POL-RPL.md) | RPL | Platform Lead | Annual | 4 | 4 |
