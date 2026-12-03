@@ -21,6 +21,7 @@ This repository shows how a small, invented SaaS company could meet FedRAMP 20x 
 - **Trust center and the certification package.** A trust center with access logging and an access inventory (CDS rules), and an example FedRAMP Certification Package as the end goal. See [Trust center](#trust-center) and the [Roadmap](#roadmap).
 
 The latest result for every KSI is in [`evidence/latest.json`](evidence/latest.json). The scheduled run updates it every day.
+
 ## Trust center
 
 The trust center shows the validator results for the fictional service. It reads `evidence/latest.json` from this repository.
@@ -68,7 +69,7 @@ FedRAMP 20x expects a provider to keep validating its KSIs and to show the resul
 2. It downloads the repository and the FedRAMP rules data.
 3. It runs the same checks as CI: the rules data schema, the unit tests and `make all`, which runs every KSI validator against the fictional environment.
 4. It writes the results to `evidence/latest.json`, adds a record of the run in `evidence/history/runs/` that is never overwritten, rebuilds the day's summary in `evidence/history/` from all of that day's runs, and rebuilds the trust center page.
-5. It commits those files to `main` with the date and the result counts, for example `Scheduled validation 2026-11-22: 37 pass, 2 fail, 0 partial, 7 not implemented`.
+5. It commits those files to `main` with the date and the result counts, for example `Scheduled validation 2026-12-02: 39 pass, 2 fail, 0 partial, 5 not implemented`.
 
 The daily history files are the source for the historical KSI metrics that the Security Decision Record needs (SDR-CSX-KMT). The GRC checks measure each review and record against the run date, so a review that is not repeated on time goes overdue and its KSI fails. The technical environment is fictional and static, so those checks give the same results on most runs. For a real provider, the live methods would call the cloud and system APIs, and a daily run would find drift such as an expired key or a backup that stopped.
 
@@ -100,9 +101,10 @@ The main decisions and the reasons for them are in the [security decision record
 - **[SD-001: passwordless workforce sign-in](docs/security-decision-record.md#sd-001-workforce-authentication-is-passwordless-first).** Phishing-resistant authenticators only, with no password-only path. The IAM checks test both the policy and each user's enrolled factors.
 - **[SD-006: incident rating and the reporting clock](docs/security-decision-record.md#sd-006-reportable-incidents-are-rated-with-pain-and-the-reporting-clock-starts-at-the-reportability-decision).** Only FedRAMP Reportable Incidents get a PAIN rating (N1 to N5, the same scale as vulnerabilities). An unrated reportable incident counts as N5, and the reporting clock starts at the reportability decision, not at detection. Every declared incident gets an after action report.
 - **[A 90-day review of the recovery objectives](docs/validator-design/RPL.md#ksi-rpl-rro-reviewing-recovery-objectives).** FedRAMP leaves the review interval to the provider. I set 90 days, and the design records why VDR-TFR-NMV does not require it.
+
 ## How this project was built
 
-An AI assistant (Claude) wrote much of the scaffolding and drafts the validator designs and the check code. I make the scope decisions, write the policies, decide what each KSI check must prove, and review, correct and test every design and check before I commit it. The design reviews are where my judgement shows: for example, my review of RPL-ABO found two checks that were weaker than the policy.
+An AI assistant (Claude) wrote much of the scaffolding and drafts the validator designs and the check code. I make the scope decisions, write the policies, decide what each KSI check must prove, and review, correct and test every design and check before I commit it. The design reviews are where my judgement shows: for example, my review of RPL-ABO found two checks that were weaker than the policy. In another review, I saw that my example incident was rated N2 but marked not reportable. FedRAMP's IEC workflow only rates FedRAMP Reportable Incidents, so I corrected the policy, the incident response plan, SD-006, the records and the checks ([#65](https://github.com/ciaran-io/fedramp20x/pull/65)).
 
 ## Roadmap
 
@@ -129,7 +131,8 @@ An AI assistant (Claude) wrote much of the scaffolding and drafts the validator 
 | 2026-11-23 | Sanity check after these changes: one owner role, SaaS and logging checks match the policy cycles, and 15 policy requirements now state what their checks enforce | | [#61](https://github.com/ciaran-io/fedramp20x/pull/61) |
 | 2026-11-24 | A fingerprint rebaseline is pinned in code and checked against the current record, so it cannot hide a scope change (assessor re-check F1) | SCN-CSO-MAR | [#63](https://github.com/ciaran-io/fedramp20x/pull/63) |
 | 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | [#64](https://github.com/ciaran-io/fedramp20x/pull/64) |
-| 2026-12-02 | PAIN ratings now apply only to FedRAMP Reportable Incidents, as the IEC workflow requires, and report times follow the Class C timeframes for each rating. KSI-INR-AAR verified: every declared incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson | KSI-INR-AAR, IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR | this change |
+| 2026-12-02 | PAIN ratings now apply only to FedRAMP Reportable Incidents, as the IEC workflow requires, and report times follow the Class C timeframes for each rating. KSI-INR-AAR verified: every declared incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson | KSI-INR-AAR, IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR | [#65](https://github.com/ciaran-io/fedramp20x/pull/65) |
+| 2026-12-02 | Sanity check after the INR work: README examples and limits brought up to date, and the incident response plan's review table names the same owner as POL-INR | | this change |
 
 ### To do
 
@@ -142,7 +145,7 @@ Each item has a GitHub issue that tracks the work.
 | Remaining documents: cryptographic modules, secure configuration guide | CMU-CSO-CMD, SCG-CSO-RSC | [#22](https://github.com/ciaran-io/fedramp20x/issues/22), [#16](https://github.com/ciaran-io/fedramp20x/issues/16) |
 | Rewrite the vulnerability report and publish it as JSON | VDR-CSO-RES, VER-TFR-MRH | [#24](https://github.com/ciaran-io/fedramp20x/issues/24) |
 | Quarterly Ongoing Certification Report | CCM-OCR-AVL | [#25](https://github.com/ciaran-io/fedramp20x/issues/25) |
-| Security Decision Record: KSI summaries and historical metrics | SDR-CSX-KSI, SDR-CSX-KMT | [#26](https://github.com/ciaran-io/fedramp20x/issues/26) |
+| Security Decision Record: KSI summaries, historical metrics and rule responses | SDR-CSX-KSI, SDR-CSX-KMT, SDR-CSO-FRR | [#26](https://github.com/ciaran-io/fedramp20x/issues/26), [#27](https://github.com/ciaran-io/fedramp20x/issues/27) |
 | Move access control from the demo (browser storage or Claude sign-in) to a real server | CDS rules | [#29](https://github.com/ciaran-io/fedramp20x/issues/29) |
 | Assemble an example FedRAMP Certification Package (below) | FRC-CSO-PKG | [#28](https://github.com/ciaran-io/fedramp20x/issues/28) |
 
@@ -160,9 +163,11 @@ Each item has a GitHub issue that tracks the work.
 - **No real cloud account.** The live methods read snapshot files in `environment/`. With a real AWS account, I would replace each snapshot with API calls (for example AWS Backup, IAM and AWS Config), run them under a read-only role with short-lived credentials, and keep the daily schedule.
 - **Checks narrower than the KSI.** Where a check proves less than the official statement, `KSI_GAPS` in `validators/registry.py` holds the KSI at partial until a method covers the missing part. Today only the two planned failures have a gap. Coverage notes there record limits of depth, for example a check that samples events instead of reading every event.
 - **Not finished.** Some of my GRC KSIs have no checks yet (they show as `not_implemented` in [`evidence/latest.json`](evidence/latest.json)), and four documents still have `TODO` sections. See the [Roadmap](#roadmap).
+- **Rule responses not written yet.** [`docs/rules-matrix.md`](docs/rules-matrix.md) lists every Class C rule, and each one shows as `unassessed` until I write its response in `docs/rule-responses.json`. That work is part of the Security Decision Record ([#27](https://github.com/ciaran-io/fedramp20x/issues/27)).
 - **No independent assessment.** A real Class C package needs a FedRAMP Recognized assessor. Nothing here has been assessed.
 - **Access gate.** The trust center's access control is a demonstration only (see [Visibility](#visibility)).
 - **Records kept by hand.** I update the GRC records (`environment/grc-records.json` and `environment/recovery-objectives.json`) by hand, standing in for the GRC tool a real provider would use. The checks measure them against the real run date, so a missed review shows as a failed KSI on the trust center until I record it. Tests fix the date with `FEDRAMP20X_AS_OF` so their results do not change.
+
 ## Visibility
 
 This repository is public. Every document in it is readable by anyone, so the trust center's access gate is a demonstration only. GitHub Pages is not used. `trust-center/index.html` is a snapshot of the trust center as one HTML file. Download it and open it in a browser.
@@ -238,7 +243,7 @@ These three changes show the checks working. Each one takes a minute. Build agai
 
 **1. The wrong person records a review.** In `environment/grc-records.json`, find `ir_plan`, and in its newest review change `"reviewed_by": "CISO"` to `"reviewed_by": "GRC Lead"`. KSI-INR-RIR fails with:
 
-> Plan review dated 2026-11-21 was recorded by 'GRC Lead', the policy names 'CISO'
+> Plan review dated 2026-12-02 was recorded by 'GRC Lead', the policy names 'CISO'
 
 POL-INR names the CISO as the owner, so a review by anyone else is not evidence.
 
@@ -252,7 +257,7 @@ FEDRAMP20X_AS_OF=2027-05-22 make all
 $env:FEDRAMP20X_AS_OF = "2027-05-22"; .\build.ps1 -NoTest; Remove-Item Env:FEDRAMP20X_AS_OF
 ```
 
-On 2027-05-22 a planned backup failure raised no alert, and the quarterly review of the recovery objectives is overdue, so KSI-RPL-ABO and KSI-RPL-RRO fail. Try `2027-12-01` too: the yearly reviews have run out, and seven KSIs fail.
+On 2027-05-22 a planned backup failure raised no alert, and two quarterly reviews are overdue: the recovery objectives and the past incidents. KSI-RPL-ABO, KSI-RPL-RRO and KSI-INR-RPI fail. Try `2027-12-01` too: the yearly reviews have run out, and seven KSIs fail.
 
 **3. Change the scope without recording it.** In `mas/mas-record.json`, find resource `P11` (the container registry) and change `"decision": "in_scope"` to `"decision": "excluded"`. The build stops before any KSI runs:
 

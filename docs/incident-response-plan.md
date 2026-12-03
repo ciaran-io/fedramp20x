@@ -137,7 +137,7 @@ A lesson without a ticket or change reference is not complete. When the report f
 | Review | Owner | When | Recorded in |
 |---|---|---|---|
 | Plan review | CISO | Each year, and when an after action report or a quarterly incident review finds that the plan needs to change | `ir_plan.reviews`, one new entry for each review with its date and reviewer | |
-| Past incident review | Security team, led by the Security Operations Lead | At least every 90 days. Covers all incidents and near misses of any rating since the previous review, and lists each incident covered | `incident_pattern_reviews` |
+| Past incident review | Security Operations Lead | At least every 90 days. Covers all incidents and near misses of any rating since the previous review, and lists each incident covered | `incident_pattern_reviews` |
 | Tabletop exercise | Security Operations Lead | At least once a year, with the incident and recovery roster (POL-CED CED-4) | Training records |
 
 The past incident review looks for repeated causes and weaknesses that single incidents do not show. When it finds that this plan needs to change, it sets `plan_change_required` and the CISO reviews the plan.
