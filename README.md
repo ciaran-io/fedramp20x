@@ -132,7 +132,7 @@ An AI assistant (Claude) wrote much of the scaffolding and drafts the validator 
 | 2026-11-24 | A fingerprint rebaseline is pinned in code and checked against the current record, so it cannot hide a scope change (assessor re-check F1) | SCN-CSO-MAR | [#63](https://github.com/ciaran-io/fedramp20x/pull/63) |
 | 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | [#64](https://github.com/ciaran-io/fedramp20x/pull/64) |
 | 2026-12-02 | PAIN ratings now apply only to FedRAMP Reportable Incidents, as the IEC workflow requires, and report times follow the Class C timeframes for each rating. KSI-INR-AAR verified: every declared incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson | KSI-INR-AAR, IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR | [#65](https://github.com/ciaran-io/fedramp20x/pull/65) |
-| 2026-12-02 | Sanity check after the INR work: README examples and limits brought up to date, and the incident response plan's review table names the same owner as POL-INR | | this change |
+| 2026-12-02 | Sanity check after the INR work: README examples and limits brought up to date, and the incident response plan's review table names the same owner as POL-INR | | [#66] |
 
 ### To do
 
