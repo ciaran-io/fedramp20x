@@ -12,7 +12,7 @@ Version 0.1, effective 2026-11-19. Approver: CISO. Generated from `policies/poli
 | [Identity and access management policy](policies/POL-IAM.md) | IAM | CISO | Annual | 6 | 5 |
 | [Incident response policy](policies/POL-INR.md) | INR | CISO | Annual | 3 | 3 |
 | [Monitoring, logging and auditing policy](policies/POL-MLA.md) | MLA | Security Operations Lead | Annual | 5 | 5 |
-| [Policy and inventory policy](policies/POL-PIY.md) | PIY | GRC Lead | Annual | 5 | 2 |
+| [Policy and inventory policy](policies/POL-PIY.md) | PIY | GRC Lead | Annual | 5 | 3 |
 | [Recovery planning policy](policies/POL-RPL.md) | RPL | Platform Lead | Annual | 4 | 4 |
 | [Supply chain risk policy](policies/POL-SCR.md) | SCR | GRC Lead | Annual | 2 | 2 |
 | [Service configuration policy](policies/POL-SVC.md) | SVC | Platform Lead | Annual | 8 | 7 |

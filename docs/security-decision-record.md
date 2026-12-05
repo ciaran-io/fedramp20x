@@ -10,7 +10,7 @@ Class C replaces the narrative SSP with a persistently maintained record of secu
 | Target | FedRAMP 20x Class C |
 | Scope | `minimum-assessment-scope.md` |
 | Owner | GRC Lead (fictional) |
-| Last reviewed | 2026-11-21 |
+| Last reviewed | 2026-12-05 |
 
 ## Decision log
 
@@ -57,9 +57,18 @@ Class C replaces the narrative SSP with a persistently maintained record of secu
 
 ### SD-006: Reportable incidents are rated with PAIN, and the reporting clock starts at the reportability decision
 - **Decision:** Each incident is first evaluated for FedRAMP reportability (IEC-CSO-EFR). Only a FedRAMP Reportable Incident is rated with the Potential Agency Impact N-rating, N1 to N5 (IEC-CSO-EFI), and a reportable incident with no rating counts as N5 (IEC-CSO-DPR). The reporting clock starts once the incident is found reportable and rated or defaulted to N5, not at initial detection. Reports follow the Class C timeframes for the rating. Every declared incident, reportable or not, ends with an after action report. The plan is reviewed each year, and when an after action report or a quarterly incident review finds that it needs to change.
-- **Options considered:** an internal low, moderate, high and critical scale (rejected: it needs a mapping to FedRAMP's scale and splits incident and vulnerability response); rating every incident with PAIN, including N0 (rejected on 2026-12-02: the IEC workflow ends at a "no" reportability decision, so PAIN has no basis for other incidents, and FedRAMP's scale has no N0); an after action report only for reportable incidents (rejected: KSI-INR-AAR covers every incident, and FRD-INT includes availability); a plan review after every incident (rejected: it repeats the after action report); starting the reporting clock at detection (rejected: the rules tie the initial report to identifying a reportable incident, and the default N5 rating stops the rating step from delaying it).
-- **Why:** FedRAMP defines "persistently" (FRD-PER) as a documented, repeated cycle whose status is always known. POL-INR documents the cycle for the INR KSIs, and the checks test that cycle. Using PAIN for reportable incidents and vulnerabilities gives one scale, so a likely exploitable vulnerability above N3 that is internet-reachable can become a reportable incident (VER-TFR-IRI) without a conversion. KSI-INR-AAR sets no trigger, so the after action report follows the incident definition, not the rating.
+- **Options considered:** an internal low, moderate, high and critical scale (rejected: it needs a mapping to FedRAMP's scale and splits incident and vulnerability response); rating every incident with PAIN, including N0 (rejected on 2026-12-02: the IEC workflow ends at a "no" reportability decision, so PAIN has no basis for other incidents, and FedRAMP's incident scale (IEC-CSO-EFI) has no N0); an after action report only for reportable incidents (rejected: KSI-INR-AAR covers every incident, and FRD-INT includes availability); a plan review after every incident (rejected: it repeats the after action report); starting the reporting clock at detection (rejected: the rules tie the initial report to identifying a reportable incident, and the default N5 rating stops the rating step from delaying it).
+- **Why:** FedRAMP defines "persistently" (FRD-PER) as a documented, repeated cycle whose status is always known. POL-INR documents the cycle for the INR KSIs, and the checks test that cycle. Reportable incidents and vulnerabilities use the same N-ratings, so a likely exploitable vulnerability above N3 that is internet-reachable can become a reportable incident (VER-TFR-IRI) without a conversion. N0 is used only for vulnerabilities (VER-EVA-EPA). KSI-INR-AAR sets no trigger, so the after action report follows the incident definition, not the rating.
 - **Related KSIs:** KSI-INR-RIR, KSI-INR-RPI, KSI-INR-AAR
 - **Related rules:** IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-DPR, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR, VER-TFR-IRI
 - **Verification:** `inr-rir-static`, `inr-rir-live`, `inr-rpi-static`, `inr-rpi-live`, `inr-aar-static`, `inr-aar-live`. Design and break tests in `docs/validator-design/INR.md`. Plan: `docs/incident-response-plan.md`
 - **Status:** implemented for INR-RIR, INR-RPI and INR-AAR
+
+### SD-007: Security investments are reviewed each year against measured security goals
+- **Decision:** Orrinwick sets security goals, each with a measure and a data source (`security_goals` in `environment/grc-records.json`). Each year, with the budget, the executive team reviews every security investment against its goal, with the CISO presenting. For each investment the review records a result (met, partly met, not met) and a decision (keep, increase, reduce, stop). Each investment that did not fully meet its goal gets a tracked action.
+- **Options considered:** reviewing spending against a risk register (rejected: KSI-PIY-RIS asks whether investments achieve security goals, and spending against risks does not show that; no risk register existed); goals linked to risk register entries (rejected for now: more new records to keep with no gain for the KSI); a review every 3 months (rejected: FRD-PER sets no interval, VDR-TFR-NMV sets how often the status is validated, which the daily run does, and investment decisions are made with the yearly budget); a review every 6 months (rejected: twice the records for decisions that only change with the budget).
+- **Why:** The KSI asks about the effectiveness of investments in achieving security goals. Goals measured from existing data make each result checkable, and a tracked action for each shortfall closes the loop from incidents and failed checks to funding decisions.
+- **Related KSIs:** KSI-PIY-RIS
+- **Related rules:** VDR-TFR-NMV
+- **Verification:** `piy-ris-static`, `piy-ris-live`. Design and break tests in `docs/validator-design/PIY.md`
+- **Status:** implemented

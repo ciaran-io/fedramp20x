@@ -241,6 +241,55 @@ class Methods(unittest.TestCase):
             else:
                 self.assertIsNone(inc["pain_rating"], inc["id"])
 
+    def _ris_line(self, e, goal):
+        return next(i for i in e.grc["security_investment_reviews"][-1]["investments"] if i["goal"] == goal)
+
+    def test_missed_year_fails_piy_ris(self):
+        e = env()
+        e.as_of = datetime.date(2027, 11, 26)
+        self.assertEqual(g.piy_ris_live(e).status, "fail")
+
+    def test_review_after_run_date_fails_piy_ris(self):
+        e = env()
+        e.as_of = datetime.date(2026, 11, 24)
+        self.assertEqual(g.piy_ris_live(e).status, "fail")
+
+    def test_unmet_goal_without_action_fails_piy_ris(self):
+        e = env()
+        del self._ris_line(e, "G3")["action"]
+        self.assertIn("no tracked action", " ".join(g.piy_ris_live(e).findings))
+
+    def test_goal_not_reviewed_fails_piy_ris(self):
+        e = env()
+        review = e.grc["security_investment_reviews"][-1]
+        review["investments"] = [i for i in review["investments"] if i["goal"] != "G2"]
+        self.assertIn("goal G2", " ".join(g.piy_ris_live(e).findings))
+
+    def test_unknown_goal_result_or_decision_fails_piy_ris(self):
+        for field, value in (("goal", "G9"), ("result", "fine"), ("decision", "later")):
+            e = env()
+            self._ris_line(e, "G1")[field] = value
+            self.assertEqual(g.piy_ris_live(e).status, "fail", field)
+
+    def test_wrong_reviewer_or_presenter_fails_piy_ris(self):
+        for field, value in (("reviewed_by", "CISO"), ("presented_by", "GRC Lead")):
+            e = env()
+            e.grc["security_investment_reviews"][-1][field] = value
+            self.assertEqual(g.piy_ris_live(e).status, "fail", field)
+
+    def test_no_reviews_or_no_goals_fails_piy_ris(self):
+        e = env()
+        e.grc["security_investment_reviews"] = []
+        self.assertEqual(g.piy_ris_live(e).status, "fail")
+        e = env()
+        e.grc["security_goals"] = []
+        self.assertEqual(g.piy_ris_static(e).status, "fail")
+
+    def test_goal_without_measure_fails_piy_ris(self):
+        e = env()
+        e.grc["security_goals"][0]["measure"] = ""
+        self.assertEqual(g.piy_ris_static(e).status, "fail")
+
     def test_unrated_reportable_incident_counts_as_n5(self):
         self.assertEqual(g._effective_pain({"reportable": True, "pain_rating": None}), 5)
         self.assertTrue(g._needs_after_action_report({"reportable": True, "pain_rating": None}))

@@ -34,7 +34,7 @@ This policy covers these information resources from the scope record:
 |---|---|---|
 | PIY-1 | The inventory of in-scope resources is generated from the scope record and checked against live state. A live resource with no scope ID is a finding. Each user in the identity provider's workforce export maps to a people resource in the scope record, and the third-party register matches the scope record's third-party resources. | KSI-PIY-GIV |
 | PIY-2 | The executive team reviews security status, risks and policy exceptions every quarter. The review is minuted. | KSI-PIY-RES |
-| PIY-3 | The executive team reviews security spending against the risk register each year. | KSI-PIY-RIS |
+| PIY-3 | The executive team reviews the effectiveness of security investments each year (at least every 365 days), with the budget. The CISO presents each investment against the security goals in the security_goals record in environment/grc-records.json, with its measured result. For each investment, the review records a result (met, partly met or not met) and a decision (keep, increase, reduce or stop). Each investment that did not fully meet its goal has a tracked action. | KSI-PIY-RIS |
 | PIY-4 | Each release passes a threat model, static analysis and a dependency scan, and applies Orrinwick's secure-by-design principles: secure defaults, memory-safe languages where possible, MFA by default and no default passwords. The Security Operations Lead reviews the secure development lifecycle and these principles every 90 days. The principles and review settings are kept in the sdlc_review record in environment/iac-plan.json, and review results in environment/live-state.json#sdlc. | KSI-PIY-RSD |
 | PIY-5 | Orrinwick publishes a vulnerability disclosure route, answers reports within 3 business days and tracks each report to closure. | KSI-PIY-RVD |
 | PIY-6 | The GRC Lead reviews every policy in this set at its stated cadence and records the review date. | KSI-PIY-RES |
@@ -45,7 +45,7 @@ This policy covers these information resources from the scope record:
 |---|---|---|---|
 | KSI-PIY-GIV | Generating Inventories | `giv-iac-inventory-generator`, `giv-live-unscoped-resources`, `giv-live-people-third-parties` | pass |
 | KSI-PIY-RES | Reviewing Executive Support | none yet | not_implemented |
-| KSI-PIY-RIS | Reviewing Investments in Security | none yet | not_implemented |
+| KSI-PIY-RIS | Reviewing Investments in Security | `piy-ris-static`, `piy-ris-live` | pass |
 | KSI-PIY-RSD | Reviewing Security in the SDLC | `rsd-iac-sdlc-policy`, `rsd-live-sdlc-metrics` | pass |
 | KSI-PIY-RVD | Reviewing Vulnerability Disclosures | none yet | not_implemented |
 
