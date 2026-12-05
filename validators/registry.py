@@ -53,6 +53,7 @@ KSI_METHODS = {
     "KSI-CMT-RVP": [g.cmt_rvp_static, g.cmt_rvp_live, g.cmt_rvp_change],
     "KSI-INR-RPI": [g.inr_rpi_static, g.inr_rpi_live],
     "KSI-INR-AAR": [g.inr_aar_static, g.inr_aar_live],
+    "KSI-PIY-RIS": [g.piy_ris_static, g.piy_ris_live],
 }
 
 # Known gaps between what the methods check and the OFFICIAL Class C KSI statement

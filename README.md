@@ -133,6 +133,7 @@ An AI assistant (Claude) wrote much of the scaffolding and drafts the validator 
 | 2026-12-01 | KSI-INR-RPI verified. The Security Operations Lead reviews all incidents and near misses at least every 90 days, and each review lists the incidents it covered | KSI-INR-RPI | [#64](https://github.com/ciaran-io/fedramp20x/pull/64) |
 | 2026-12-02 | PAIN ratings now apply only to FedRAMP Reportable Incidents, as the IEC workflow requires, and report times follow the Class C timeframes for each rating. KSI-INR-AAR verified: every declared incident, reportable or not, has an after action report within 10 business days, approved by the CISO, with a ticket or change reference for each lesson | KSI-INR-AAR, IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR | [#65](https://github.com/ciaran-io/fedramp20x/pull/65) |
 | 2026-12-02 | Sanity check after the INR work: README examples and limits brought up to date, and the incident response plan's review table names the same owner as POL-INR | | [#66](https://github.com/ciaran-io/fedramp20x/pull/66) |
+| 2026-12-04 | KSI-PIY-RIS verified. Security goals with measures, and a yearly executive review of each security investment against its goal, with a result, a decision and a tracked action where a goal was not met (SD-007) | KSI-PIY-RIS | this change |
 
 ### To do
 
@@ -140,7 +141,7 @@ Each item has a GitHub issue that tracks the work.
 
 | Work | Rules or KSIs | Issue |
 |---|---|---|
-| Checks for the rest of my GRC KSIs: PIY-RIS, PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
+| Checks for the rest of my GRC KSIs: PIY-RES, PIY-RVD, CED-RAT | FRC-CSX-VVK | [#17](https://github.com/ciaran-io/fedramp20x/issues/17), [#19](https://github.com/ciaran-io/fedramp20x/issues/19), [#13](https://github.com/ciaran-io/fedramp20x/issues/13) |
 | Validator design for all 46 KSIs in `docs/validator-design/`, closing the gaps the reviews find | | [#14](https://github.com/ciaran-io/fedramp20x/issues/14) to [#22](https://github.com/ciaran-io/fedramp20x/issues/22) |
 | Remaining documents: cryptographic modules, secure configuration guide | CMU-CSO-CMD, SCG-CSO-RSC | [#22](https://github.com/ciaran-io/fedramp20x/issues/22), [#16](https://github.com/ciaran-io/fedramp20x/issues/16) |
 | Rewrite the vulnerability report and publish it as JSON | VDR-CSO-RES, VER-TFR-MRH | [#24](https://github.com/ciaran-io/fedramp20x/issues/24) |

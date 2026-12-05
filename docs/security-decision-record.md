@@ -10,7 +10,7 @@ Class C replaces the narrative SSP with a persistently maintained record of secu
 | Target | FedRAMP 20x Class C |
 | Scope | `minimum-assessment-scope.md` |
 | Owner | GRC Lead (fictional) |
-| Last reviewed | 2026-11-21 |
+| Last reviewed | 2026-12-04 |
 
 ## Decision log
 
@@ -63,3 +63,12 @@ Class C replaces the narrative SSP with a persistently maintained record of secu
 - **Related rules:** IEC-CSO-EFR, IEC-CSO-EFI, IEC-CSO-DPR, IEC-CSO-IIR, IEC-CSO-OIR, IEC-CSO-FIR, VER-TFR-IRI
 - **Verification:** `inr-rir-static`, `inr-rir-live`, `inr-rpi-static`, `inr-rpi-live`, `inr-aar-static`, `inr-aar-live`. Design and break tests in `docs/validator-design/INR.md`. Plan: `docs/incident-response-plan.md`
 - **Status:** implemented for INR-RIR, INR-RPI and INR-AAR
+
+### SD-007: Security investments are reviewed each year against measured security goals
+- **Decision:** Orrinwick sets security goals, each with a measure and a data source (`security_goals` in `environment/grc-records.json`). Each year, with the budget, the executive team reviews every security investment against its goal, with the CISO presenting. For each investment the review records a result (met, partly met, not met) and a decision (keep, increase, reduce, stop). Each investment that did not fully meet its goal gets a tracked action.
+- **Options considered:** reviewing spending against a risk register (rejected: KSI-PIY-RIS asks whether investments achieve security goals, and spending against risks does not show that; no risk register existed); goals linked to risk register entries (rejected for now: more new records to keep with no gain for the KSI); a review every 3 months (rejected: FRD-PER sets no interval, VDR-TFR-NMV sets how often the status is validated, which the daily run does, and investment decisions are made with the yearly budget); a review every 6 months (rejected: twice the records for decisions that only change with the budget).
+- **Why:** The KSI asks about the effectiveness of investments in achieving security goals. Goals measured from existing data make each result checkable, and a tracked action for each shortfall closes the loop from incidents and failed checks to funding decisions.
+- **Related KSIs:** KSI-PIY-RIS
+- **Related rules:** VDR-TFR-NMV
+- **Verification:** `piy-ris-static`, `piy-ris-live`. Design and break tests in `docs/validator-design/PIY.md`
+- **Status:** implemented

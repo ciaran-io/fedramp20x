@@ -45,7 +45,7 @@ This policy covers these information resources from the scope record:
 |---|---|---|---|
 | KSI-PIY-GIV | Generating Inventories | `giv-iac-inventory-generator`, `giv-live-unscoped-resources`, `giv-live-people-third-parties` | pass |
 | KSI-PIY-RES | Reviewing Executive Support | none yet | not_implemented |
-| KSI-PIY-RIS | Reviewing Investments in Security | none yet | not_implemented |
+| KSI-PIY-RIS | Reviewing Investments in Security | `piy-ris-static`, `piy-ris-live` | pass |
 | KSI-PIY-RSD | Reviewing Security in the SDLC | `rsd-iac-sdlc-policy`, `rsd-live-sdlc-metrics` | pass |
 | KSI-PIY-RVD | Reviewing Vulnerability Disclosures | none yet | not_implemented |
 

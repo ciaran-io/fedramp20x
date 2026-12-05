@@ -408,15 +408,45 @@ def piy_res_live(env: Env) -> MethodResult:
     raise NotImplementedError("Author to write: KSI-PIY-RES live")
 
 
+RIS_MAX_DAYS = 365  # POL-PIY PIY-3: each year, at least every 365 days
+RIS_REVIEWER = "Executive team"  # POL-PIY PIY-3
+RIS_PRESENTER = "CISO"  # POL-PIY PIY-3
+RIS_RESULTS = ("met", "partly met", "not met")
+RIS_DECISIONS = ("keep", "increase", "reduce", "stop")
+
+
 def piy_ris_static(env: Env) -> MethodResult:
     """KSI-PIY-RIS Reviewing Investments in Security (static).
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: POL-PIY requires an annual review of security spending against the risk register.
+    Check: POL-PIY covers PIY-RIS with a yearly review of the effectiveness of security investments against the
+    security goals, a result and a decision for each investment, and a tracked action where a goal was not fully met.
+    The security_goals record declares at least one goal, each with a measure and a data source.
     Suggested method_id: "piy-ris-static"
     """
-    raise NotImplementedError("Author to write: KSI-PIY-RIS static")
+    findings: list[str] = []
+    reqs = _covering_requirements("POL-PIY", "PIY-RIS")
+    if not reqs:
+        findings.append("No POL-PIY requirement covers KSI PIY-RIS")
+    else:
+        text = " ".join(r["text"] for r in reqs)
+        for phrase, need in (("effectiveness of security investments", "a review of the effectiveness of security investments"),
+                             (f"at least every {RIS_MAX_DAYS} days", f"a review at least every {RIS_MAX_DAYS} days"),
+                             ("security_goals", "the security goals record the review measures against"),
+                             ("a decision", "a decision for each investment"),
+                             ("tracked action", "a tracked action where a goal was not fully met")):
+            if phrase not in text:
+                findings.append(f"The POL-PIY requirement for PIY-RIS does not state {need}")
+    goals = env.grc.get("security_goals")
+    findings += source_findings(("environment/grc-records.json#security_goals", goals, False))
+    for goal in goals or []:
+        missing = [f for f in ("id", "goal", "measure", "source") if not goal.get(f)]
+        if missing:
+            findings.append(f"Security goal {goal.get('id', '?')} has no {', '.join(missing)}")
+    return result("piy-ris-static", STATIC, "policies/policy-set.json#POL-PIY",
+                  "POL-PIY requires a yearly review of how well security investments meet the declared security goals, with a result, a decision and, where needed, a tracked action for each investment",
+                  "POL-PIY covers PIY-RIS; each security goal has a measure and a source", f"{len(findings)} gap(s)", findings)
 
 
 def piy_ris_live(env: Env) -> MethodResult:
@@ -424,10 +454,44 @@ def piy_ris_live(env: Env) -> MethodResult:
 
     Official statement: see FedRAMP/rules (after `make frmr`, also frmr/fedramp-consolidated-rules.json).
 
-    Check to write: The newest security_investment_reviews date is within 365 days of as_of.
+    Check: the newest security_investment_reviews entry is no older than 365 days and not after the run date, was
+    recorded by the executive team with the CISO presenting, and has a summary. Every investment line names a declared
+    goal, a result and a decision; every line that did not meet its goal has a tracked action; every declared goal is
+    reviewed by at least one line.
     Suggested method_id: "piy-ris-live"
     """
-    raise NotImplementedError("Author to write: KSI-PIY-RIS live")
+    reviews = env.grc.get("security_investment_reviews")
+    findings = source_findings(("environment/grc-records.json#security_investment_reviews", reviews, False))
+    newest = _newest(reviews or [])
+    age_findings, age = _review_age_findings("security investment review", newest, env.as_of, RIS_MAX_DAYS)
+    findings += age_findings
+    if newest is not None:
+        label = f"Security investment review dated {newest['date']}"
+        findings += _reviewer_findings("Security investment review", newest, RIS_REVIEWER)
+        if newest.get("presented_by") != RIS_PRESENTER:
+            findings.append(f"{label} was presented by {newest.get('presented_by')!r}, the policy names {RIS_PRESENTER!r}")
+        if not newest.get("summary"):
+            findings.append(f"{label} records no summary")
+        goal_ids = {g.get("id") for g in env.grc.get("security_goals") or []}
+        lines = newest.get("investments") or []
+        if not lines:
+            findings.append(f"{label} reviews no investments")
+        for line in lines:
+            name = line.get("investment", "?")
+            if line.get("goal") not in goal_ids:
+                findings.append(f"{label}: '{name}' names goal {line.get('goal')!r}, which is not in security_goals")
+            if line.get("result") not in RIS_RESULTS:
+                findings.append(f"{label}: '{name}' records result {line.get('result')!r}, expected one of {', '.join(RIS_RESULTS)}")
+            if line.get("decision") not in RIS_DECISIONS:
+                findings.append(f"{label}: '{name}' records decision {line.get('decision')!r}, expected one of {', '.join(RIS_DECISIONS)}")
+            if line.get("result") in ("partly met", "not met") and not (line.get("action") or {}).get("ref"):
+                findings.append(f"{label}: '{name}' did not meet its goal and has no tracked action")
+        for gid in sorted(goal_ids - {line.get("goal") for line in lines}):
+            findings.append(f"{label} does not review any investment against goal {gid}")
+    return result("piy-ris-live", LIVE, "environment/grc-records.json#security_investment_reviews",
+                  "The executive team reviewed every security goal in the last 365 days, with a result and a decision for each investment and a tracked action where a goal was not met",
+                  f"<= {RIS_MAX_DAYS} days; {RIS_REVIEWER} with the {RIS_PRESENTER}; every goal reviewed; result, decision and action recorded",
+                  f"{age} days" if age is not None else "no review recorded", findings)
 
 
 def piy_rvd_static(env: Env) -> MethodResult:

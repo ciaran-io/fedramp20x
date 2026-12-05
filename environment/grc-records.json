@@ -162,10 +162,80 @@
       "minutes_ref": null
     }
   ],
+  "security_goals": [
+    {
+      "id": "G1",
+      "goal": "Recover the service within its recovery objectives",
+      "measure": "Every restore test in the year meets RTO 8 hours and RPO 4 hours",
+      "source": "environment/live-state.json#restore_tests"
+    },
+    {
+      "id": "G2",
+      "goal": "Phishing-resistant sign-in for every workforce user",
+      "measure": "No workforce user can sign in with a password only",
+      "source": "environment/live-state.json#identity"
+    },
+    {
+      "id": "G3",
+      "goal": "Turn incident lessons into finished changes",
+      "measure": "Every after action report lesson is closed by its due date",
+      "source": "environment/grc-records.json#incidents"
+    },
+    {
+      "id": "G4",
+      "goal": "Keep every KSI validated",
+      "measure": "Every KSI with checks passes in the daily validation run",
+      "source": "evidence/history/"
+    }
+  ],
   "security_investment_reviews": [
     {
-      "date": null,
-      "summary": ""
+      "date": "2026-11-25",
+      "reviewed_by": "Executive team",
+      "presented_by": "CISO",
+      "summary": "Annual review of security investments for the 2027 budget. Two investments met their goals, one partly met its goal and one did not. Funding for third-party credential monitoring is increased.",
+      "investments": [
+        {
+          "investment": "Backup and disaster recovery tooling",
+          "annual_cost_usd": 48000,
+          "goal": "G1",
+          "result": "met",
+          "evidence": "4 restore tests from RT-2025-11 to RT-2026-08, all inside RTO 8 hours and RPO 4 hours",
+          "decision": "keep"
+        },
+        {
+          "investment": "Hardware security keys and identity provider",
+          "annual_cost_usd": 21000,
+          "goal": "G2",
+          "result": "met",
+          "evidence": "37 of 37 workforce users use phishing-resistant sign-in, and 0 are password-only",
+          "decision": "keep"
+        },
+        {
+          "investment": "Third-party credential monitoring",
+          "annual_cost_usd": 9000,
+          "goal": "G3",
+          "result": "not met",
+          "evidence": "SEC-212 (credential expiry alert, from INC-001) is past its due date of 2026-09-30, and INC-003 repeated the same cause",
+          "decision": "increase",
+          "action": {
+            "ref": "SEC-212",
+            "owner": "Platform Lead"
+          }
+        },
+        {
+          "investment": "Continuous validation pipeline",
+          "annual_cost_usd": 30000,
+          "goal": "G4",
+          "result": "partly met",
+          "evidence": "38 of 40 KSIs with checks passed in the run of 2026-11-25. KSI-IAM-SNU failed on a long-lived access key for svc-legacy-export, and KSI-SVC-EIS failed on IMP-27, open past its 90-day target",
+          "decision": "keep",
+          "action": {
+            "ref": "IMP-27",
+            "owner": "Security Operations Lead"
+          }
+        }
+      ]
     }
   ],
   "vulnerability_disclosure": {
