@@ -657,7 +657,7 @@
         },
         {
           "id": "PIY-3",
-          "text": "The executive team reviews security spending against the risk register each year.",
+          "text": "The executive team reviews the effectiveness of security investments each year (at least every 365 days), with the budget. The CISO presents each investment against the security goals in the security_goals record in environment/grc-records.json, with its measured result. For each investment, the review records a result (met, partly met or not met) and a decision (keep, increase, reduce or stop). Each investment that did not fully meet its goal has a tracked action.",
           "ksis": [
             "KSI-PIY-RIS"
           ]
@@ -701,8 +701,11 @@
         },
         {
           "ksi": "KSI-PIY-RIS",
-          "methods": [],
-          "status": "not_implemented"
+          "methods": [
+            "piy-ris-static",
+            "piy-ris-live"
+          ],
+          "status": "pass"
         },
         {
           "ksi": "KSI-PIY-RSD",
