@@ -4,7 +4,7 @@
   "cso": "Orrinwick Beacon",
   "class": "c",
   "frmr_version": "2026.11.02.01",
-  "generated_at": "2026-12-07T07:48:11+00:00",
+  "generated_at": "2026-12-08T07:32:10+00:00",
   "summary": {
     "total": 46,
     "pass": 41,
@@ -170,7 +170,7 @@
           "description": "The newest review of the change procedure is inside the cadence and was recorded by the POL-CMT owner",
           "status": "pass",
           "expected": "<= 365 days; reviewed by Platform Lead",
-          "observed": "66 days",
+          "observed": "67 days",
           "findings": []
         },
         {
@@ -546,7 +546,7 @@
           "description": "The newest review of protections is no older than 365 days, was done by the Platform Lead and covers every protection resource",
           "status": "pass",
           "expected": "<= 365 days, Platform Lead, all protection resources covered",
-          "observed": "15 days",
+          "observed": "16 days",
           "findings": []
         },
         {
@@ -1075,7 +1075,7 @@
           "description": "The plan was reviewed by its owner inside the cadence, and after every report or review that required a plan change",
           "status": "pass",
           "expected": "<= 365 days; reviewed by CISO; review after each required change",
-          "observed": "5 days",
+          "observed": "6 days",
           "findings": []
         }
       ]
@@ -1117,7 +1117,7 @@
           "description": "The Security Operations Lead reviewed past incidents in the last 90 days and recorded findings, and every review covered every incident closed in its period",
           "status": "pass",
           "expected": "<= 90 days; reviewed by Security Operations Lead; findings; every closed incident listed",
-          "observed": "17 days",
+          "observed": "18 days",
           "findings": []
         }
       ]
@@ -1487,7 +1487,7 @@
           "description": "The executive team reviewed every security goal in the last 365 days, with a result and a decision for each investment and a tracked action where a goal was not met",
           "status": "pass",
           "expected": "<= 365 days; Executive team with the CISO; every goal reviewed; result, decision and action recorded",
-          "observed": "12 days",
+          "observed": "13 days",
           "findings": []
         }
       ]
@@ -1595,7 +1595,7 @@
           "description": "Backup and copy jobs completed in the last day, and every failed job in the last 30 days raised an alert within 60 minutes that a person acknowledged",
           "status": "pass",
           "expected": "jobs in the last day; alert <= 60 min, acknowledged",
-          "observed": "45 job(s) in 30 days, 1 failed, 0 finding(s)",
+          "observed": "47 job(s) in 30 days, 1 failed, 0 finding(s)",
           "findings": []
         }
       ]
@@ -1679,7 +1679,7 @@
           "description": "The newest review of the recovery objectives is inside the review cadence and was recorded by the POL-RPL owner",
           "status": "pass",
           "expected": "<= 90 days since last review; reviewed by Platform Lead",
-          "observed": "15 days",
+          "observed": "16 days",
           "findings": []
         }
       ]
